@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffe1d6">
+<meta name="theme-color" content="#FAECE7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Beaux Mots">
@@ -15,25 +15,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: joueur et tendre, un jeu de soirée entre amis autour de la langue
-   IDEA: une lettre d'imprimerie en bois posée sur la table
-   PICTURE: la grande tuile de la manche en haut de l'écran
-   COLOUR and TYPE: pêche, encre prune, tomate ; Young Serif + DM Sans
-   LAYOUT: une colonne d'appli, lettre en haut, action au milieu, scores en bas */
-:root{color-scheme:light dark;--bg:light-dark(#ffe1d6,#1d1340);--ink:light-dark(#1d1340,#ffe1d6);--soft:light-dark(#fff3ee,#2a1d55);--line:light-dark(#f0bfae,#3d2e70);--acc:#e8361f;--mute:light-dark(#6b5a7d,#c9b8d8)}
+/* Style fidèle à la maquette : rose poudré, corail, brun profond, tuile ambre plate, sans ombres ni dégradés */
+:root{color-scheme:light;--bg:#FAECE7;--ink:#4A1B0C;--soft:#FFF6F2;--line:#F0997B;--pale:#F5C4B3;--acc:#D85A30;--mute:#993C1D}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1,h2,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
 button,input{font:inherit;color:inherit}
-.btn{min-height:50px;padding:10px 18px;border-radius:14px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--ink)}.btn.hot{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn{min-height:50px;padding:10px 18px;border-radius:10px;border:0;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.hot{background:var(--acc);color:#fff}
 .btn:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
 .hide{display:none!important}
-.card{background:var(--soft);border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.card{background:var(--soft);border:1px solid var(--pale);border-radius:16px;padding:18px;margin-bottom:14px}
 .card h2{font-size:22px;margin-bottom:10px}
 label.f{display:block;font-weight:600;margin:14px 0 6px}
-input[type=text]{width:100%;min-height:50px;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+input[type=text]{width:100%;min-height:50px;font-size:16px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1}
 .mute{color:var(--mute);font-size:15px}
 .err{min-height:22px;color:var(--acc);font-weight:600;font-size:15px;margin-top:6px}
@@ -45,11 +41,10 @@ input[type=text]{width:100%;min-height:50px;font-size:16px;padding:10px 14px;bor
 
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.top h1{font-size:26px}.top small{color:var(--mute);font-size:14px;text-align:right}
-.tile{position:relative;width:min(56vw,220px);aspect-ratio:1;margin:6px auto 24px;border-radius:26px;background:linear-gradient(155deg,#ffe2a3,#f7c66b 45%,#d69632);box-shadow:0 12px 0 #a8681c,0 24px 36px rgba(29,19,64,.3),inset 0 3px 0 rgba(255,255,255,.6);display:grid;place-items:center}
-.tile::after{content:"";position:absolute;inset:13px;border-radius:16px;border:2px solid rgba(120,70,10,.25)}
-.tile b{font:400 clamp(100px,36vw,160px)/1 "Young Serif",Georgia,serif;color:#3a1c06;text-shadow:0 2px 0 rgba(255,255,255,.45)}
-.tile i{position:absolute;right:22px;bottom:15px;font:700 15px "DM Sans";color:#6b3b0c;font-style:normal}
+.top h1{font-size:22px}.top small{color:var(--mute);font-size:14px;text-align:right}
+.tile{position:relative;width:min(40vw,150px);aspect-ratio:1;margin:8px auto 18px;border-radius:22px;background:#FAC775;border:2px solid #BA7517;display:grid;place-items:center}
+.tile b{font:400 clamp(70px,24vw,96px)/1 "Young Serif",Georgia,serif;color:#412402}
+.tile i{position:absolute;right:11px;bottom:7px;font:500 14px "DM Sans";color:#633806;font-style:normal}
 .tile.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.6) rotate(-12deg)}to{transform:none}}
 </style>
@@ -80,9 +75,9 @@ input[type=text]{width:100%;min-height:50px;font-size:16px;padding:10px 14px;bor
 <!-- RÉGLAGES (local et salon) -->
 <style>
 .prow{display:flex;gap:8px;margin-bottom:8px}.prow input{flex:1}
-.x{width:50px;min-height:50px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;font-size:22px}
+.x{width:50px;min-height:50px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:22px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.seg button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
+.seg button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <section id="setup" class="hide">
@@ -112,10 +107,10 @@ input[type=text]{width:100%;min-height:50px;font-size:16px;padding:10px 14px;bor
 
 <!-- SALON D'ATTENTE -->
 <style>
-.code{font:400 clamp(52px,16vw,76px)/1 "Young Serif",serif;letter-spacing:.12em;text-align:center;color:var(--acc);margin:8px 0}
+.code{font:400 clamp(52px,16vw,72px)/1 "Young Serif",serif;letter-spacing:.12em;text-align:center;color:var(--acc);margin:10px 0}
 .plist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
-.plist span,.mini span{padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:15px}
-.mini span.on{background:var(--ink);color:var(--bg)}
+.plist span,.mini span{padding:4px 12px;border-radius:999px;background:transparent;border:1px solid var(--line);font-size:14px}
+.mini span.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .wait{display:inline-flex;gap:5px}.wait i{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:bl 1.2s infinite}.wait i:nth-child(2){animation-delay:.2s}.wait i:nth-child(3){animation-delay:.4s}
 @keyframes bl{50%{opacity:.2}}
 </style>
@@ -132,12 +127,12 @@ input[type=text]{width:100%;min-height:50px;font-size:16px;padding:10px 14px;bor
 
 <!-- TOUR -->
 <style>
-.who{font-size:15px;color:var(--mute);text-align:center}.who strong{display:block;font:400 30px/1.1 "Young Serif",serif;color:var(--ink);margin-top:2px}
-.entry input{font-size:22px;text-align:center;margin-top:14px}
-.big{font:400 64px/1 "Young Serif",serif;text-align:center;color:var(--acc)}.big small{font:700 18px "DM Sans";color:var(--ink)}
-.wordShow{text-align:center;font:400 30px/1.1 "Young Serif",serif;margin:0 0 8px;overflow-wrap:anywhere}
+.who{font-size:14px;color:var(--mute);text-align:center}.who strong{display:block;font:400 28px/1.15 "Young Serif",serif;color:var(--ink);margin-top:2px}
+.entry input{font:400 22px "Young Serif",Georgia,serif;text-align:center;margin-top:12px;color:var(--ink)}
+.big{font:400 68px/1.05 "Young Serif",serif;text-align:center;color:var(--acc)}.big small{display:block;font:400 15px "DM Sans";color:var(--ink);margin-top:4px}
+.wordShow{text-align:center;font:400 32px/1.15 "Young Serif",serif;margin:0 0 4px;overflow-wrap:anywhere}
 .bd{list-style:none;padding:0;margin:8px auto 14px;font-size:15px;max-width:380px}
-.bd li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}.bd b{white-space:nowrap}
+.bd li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}.bd b{white-space:nowrap}
 .mini{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
 .waitbox{text-align:center;padding:16px 0}
 </style>
@@ -162,20 +157,21 @@ input[type=text]{width:100%;min-height:50px;font-size:16px;padding:10px 14px;bor
 
 <!-- FIN DE MANCHE -->
 <style>
-.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.rw .n{font-size:14px;color:var(--mute)}.rw .w{font:400 22px/1.15 "Young Serif",serif;overflow-wrap:anywhere}
-.rw .p{font:700 20px "DM Sans";grid-row:1/3;grid-column:2;white-space:nowrap}
-.rw .acts{grid-column:1/3;display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
-.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.rw .nw{font-size:15px;overflow-wrap:anywhere}.rw .w{font:400 19px "Young Serif",serif}
+.rw .p{font-weight:700;white-space:nowrap}
+.rw .acts{grid-column:1/3;display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:38px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 .chip[aria-pressed=true].heart{background:var(--acc);border-color:var(--acc);color:#fff}
-.chip[aria-pressed=true].no{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.dead .w{text-decoration:line-through;opacity:.55}
+.chip[aria-pressed=true].no{background:var(--ink);border-color:var(--ink);color:#fff}
+.split{display:grid;gap:4px 18px}@media(min-width:600px){.split{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.dead .nw{text-decoration:line-through;opacity:.55}
 </style>
 <section id="recap" class="hide">
   <div class="card">
-    <h2 id="recapT"></h2>
-    <p class="mute" style="margin:0 0 4px">Choisissez ensemble le coup de cœur (+3). Contestez un mot qui n'existe pas.</p>
-    <div id="recapList"></div>
+    <h2 id="recapT" style="font-size:20px"></h2>
+    <p class="mute" style="margin:4px 0 4px;font-size:14px">Choisissez ensemble le coup de cœur (+3). Contestez un mot qui n'existe pas.</p>
+    <div class="split"><div id="recapList"></div><div class="board" id="recapBoard"></div></div>
   </div>
   <button class="btn hot" id="nextRound" style="width:100%"></button>
   <p class="mute hide" id="recapWait" style="text-align:center"><span class="wait"><i></i><i></i><i></i></span> L'hôte lance la manche suivante</p>
@@ -183,11 +179,11 @@ input[type=text]{width:100%;min-height:50px;font-size:16px;padding:10px 14px;bor
 
 <!-- FIN DE PARTIE -->
 <style>
-.board .b{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0}
-.board .r{font:400 20px "Young Serif",serif;text-align:center}
-.board .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
-.board .bar span{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .6s}
-.board .s{font:700 19px "DM Sans";white-space:nowrap}
+.board .b{margin:10px 0}
+.board .bh{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.board .s{font-weight:700;white-space:nowrap}
+.board .bar{height:7px;border-radius:4px;background:var(--pale);overflow:hidden;margin-top:4px}
+.board .bar span{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .6s}
 .best{list-style:none;padding:0;margin:0}.best li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .best .serif{font-size:19px;overflow-wrap:anywhere}
 </style>
@@ -204,7 +200,7 @@ input[type=text]{width:100%;min-height:50px;font-size:16px;padding:10px 14px;bor
   <button class="btn hot" data-home style="width:100%">Retour à l'accueil</button>
 </section>
 
-<div class="card board hide" id="live" style="margin-top:20px"><h2 style="font-size:20px">Scores</h2><div id="lb"></div></div>
+<div class="card board hide" id="live" style="margin-top:20px"><h2 style="font-size:18px">Scores</h2><div id="lb"></div></div>
 <p style="text-align:center;margin-top:14px" id="quitP" class="hide"><button class="chip" id="quit">Quitter la partie</button></p>
 </div>
 
@@ -249,7 +245,7 @@ function scoreWord(raw,letter,words){
 }
 const wordPts=w=>w.dead?0:w.pts+(S.hearts[w.r]===w.id?3:0);
 const totals=()=>S.players.map((n,i)=>({n,i,s:S.words.filter(w=>w.p===i).reduce((a,w)=>a+wordPts(w),0)}));
-const boardHTML=()=>{const t=totals(),max=Math.max(1,...t.map(x=>x.s));return t.sort((a,b)=>b.s-a.s).map((x,k)=>`<div class="b"><span class="r">${k+1}</span><div><div>${esc(x.n)}${S.online&&x.i===me?' (toi)':''}</div><div class="bar"><span style="width:${x.s/max*100}%"></span></div></div><span class="s">${x.s} pts</span></div>`).join('')};
+const boardHTML=()=>{const t=totals(),max=Math.max(1,...t.map(x=>x.s));return t.sort((a,b)=>b.s-a.s).map(x=>`<div class="b"><div class="bh"><span>${esc(x.n)}${S.online&&x.i===me?' (toi)':''}</span><span class="s">${x.s} pts</span></div><div class="bar"><span style="width:${x.s/max*100}%"></span></div></div>`).join('')};
 
 function pickLetters(){
   let pool=ABC.split('');
@@ -286,7 +282,7 @@ function act(a){if(S.online&&!isHost){if(hostConn&&hostConn.open)hostConn.send(a
 // affichage
 let lastTile='';
 function show(id){view=id;for(const s of ['home','setup','join','lobby','turn','recap','end','lost'])$(s).classList.toggle('hide',s!==id);
-  const playing=['turn','recap'].includes(id);$('live').classList.toggle('hide',!playing);$('lb').innerHTML=playing?boardHTML():'';
+  const playing=['turn','recap'].includes(id);$('live').classList.toggle('hide',id!=='turn');$('lb').innerHTML=playing?boardHTML():'';
   $('quitP').classList.toggle('hide',!['lobby','turn','recap','end'].includes(id));
   $('info').textContent=playing?`Manche ${S.r+1} / ${S.rounds}`:(S.online&&id!=='home'&&S.code?'Salon '+S.code:'')}
 
@@ -317,9 +313,9 @@ function render(){
     return}
   if(P==='recap'){
     $('recapT').textContent='Manche '+(S.r+1)+' : la lettre '+S.letters[S.r];
-    $('recapList').innerHTML=S.words.filter(w=>w.r===S.r).map(w=>`<div class="rw ${w.dead?'dead':''}"><span class="n">${esc(S.players[w.p])}</span><span class="w">${esc(w.w)}</span><span class="p">${wordPts(w)} pts</span>
+    $('recapList').innerHTML=S.words.filter(w=>w.r===S.r).map(w=>`<div class="rw ${w.dead?'dead':''}"><span class="nw">${esc(S.players[w.p])} · <span class="w">${esc(w.w)}</span></span><span class="p">${w.dead?0:w.pts}${!w.dead&&S.hearts[S.r]===w.id?' + 3':''}</span>
       <div class="acts"><button class="chip heart" data-h="${esc(w.id)}" aria-pressed="${S.hearts[S.r]===w.id}">${HEART} Coup de cœur</button><button class="chip no" data-c="${esc(w.id)}" aria-pressed="${w.dead}">Contester</button></div></div>`).join('');
-    const boss=!S.online||isHost;$('nextRound').classList.toggle('hide',!boss);$('recapWait').classList.toggle('hide',boss);
+    $('recapBoard').innerHTML=boardHTML();const boss=!S.online||isHost;$('nextRound').classList.toggle('hide',!boss);$('recapWait').classList.toggle('hide',boss);
     $('nextRound').textContent=S.r===S.rounds-1?'Voir le classement final':'Manche suivante';return show('recap')}
   if(P==='end'){
     const t=totals().sort((a,b)=>b.s-a.s),top=t.filter(x=>x.s===t[0].s);
