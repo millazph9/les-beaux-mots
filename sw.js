@@ -1,5 +1,5 @@
 // Garde l'appli en mémoire sur le téléphone pour qu'elle s'ouvre même sans réseau
-const CACHE = 'beauxmots-v2';
+const CACHE = 'beauxmots-v3';
 const FILES = ['./', './index.html', './manifest.json', './peerjs.min.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

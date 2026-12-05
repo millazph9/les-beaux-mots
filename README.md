@@ -33,3 +33,13 @@ Envoie le lien à tes amis pour qu'ils fassent pareil.
 | Sonorité douce (ou, eau, ai, oi, ll, ss…) | +1 |
 | Coup de cœur de la manche | +3 |
 | Mot contesté ou déjà dit | 0 |
+
+## Le Petit Bac
+
+Uniquement en mode « chacun son téléphone ». L'hôte touche « Créer un salon Petit Bac », choisit le nombre de manches et le temps, puis peut retirer ou ajouter des catégories (12 maximum) pendant que les amis rejoignent le salon.
+
+- Tout le monde remplit les catégories en même temps.
+- Le premier qui a tout rempli touche STOP : la manche s'arrête pour tous. Sinon, elle s'arrête à la fin du chrono.
+- Points automatiques : réponse que personne d'autre n'a donnée = 2, réponse donnée par plusieurs = 1, case vide ou mauvaise lettre = 0.
+- Les réponses sont comparées sans les majuscules, les accents, les articles (le, la, les…) ni le pluriel.
+- Un mot qui n'existe pas peut être contesté : il passe à 0.
