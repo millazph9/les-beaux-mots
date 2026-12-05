@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe1d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Beaux Mots">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Les Beaux Mots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joueur et tendre, un jeu de soirée entre amis autour de la langue
+   IDEA: une lettre d'imprimerie en bois posée sur la table
+   PICTURE: la grande tuile de la manche en haut de l'écran
+   COLOUR and TYPE: pêche, encre prune, tomate ; Young Serif + DM Sans
+   LAYOUT: une colonne d'appli, lettre en haut, action au milieu, scores en bas */
+:root{color-scheme:light dark;--bg:light-dark(#ffe1d6,#1d1340);--ink:light-dark(#1d1340,#ffe1d6);--soft:light-dark(#fff3ee,#2a1d55);--line:light-dark(#f0bfae,#3d2e70);--acc:#e8361f;--mute:light-dark(#6b5a7d,#c9b8d8)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.serif{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}
+.btn{min-height:50px;padding:10px 18px;border-radius:14px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}.btn.hot{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
+.hide{display:none!important}
+.card{background:var(--soft);border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.card h2{font-size:22px;margin-bottom:10px}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text]{width:100%;min-height:50px;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1}
+.mute{color:var(--mute);font-size:15px}
+.err{min-height:22px;color:var(--acc);font-weight:600;font-size:15px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.top h1{font-size:26px}.top small{color:var(--mute);font-size:14px;text-align:right}
+.tile{position:relative;width:min(56vw,220px);aspect-ratio:1;margin:6px auto 24px;border-radius:26px;background:linear-gradient(155deg,#ffe2a3,#f7c66b 45%,#d69632);box-shadow:0 12px 0 #a8681c,0 24px 36px rgba(29,19,64,.3),inset 0 3px 0 rgba(255,255,255,.6);display:grid;place-items:center}
+.tile::after{content:"";position:absolute;inset:13px;border-radius:16px;border:2px solid rgba(120,70,10,.25)}
+.tile b{font:400 clamp(100px,36vw,160px)/1 "Young Serif",Georgia,serif;color:#3a1c06;text-shadow:0 2px 0 rgba(255,255,255,.45)}
+.tile i{position:absolute;right:22px;bottom:15px;font:700 15px "DM Sans";color:#6b3b0c;font-style:normal}
+.tile.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-12deg)}to{transform:none}}
+</style>
+<header class="top"><h1>Les Beaux Mots</h1><small id="info"></small></header>
+
+<!-- ACCUEIL -->
+<section id="home">
+  <div class="tile"><b>B</b><i>3</i></div>
+  <div class="card">
+    <h2>Comment on joue ?</h2>
+    <div style="display:grid;gap:10px">
+      <button class="btn hot" id="goLocal">Sur un seul téléphone</button>
+      <button class="btn" id="goHost">Chacun son téléphone : créer un salon</button>
+      <button class="btn ghost" id="goJoin">Rejoindre un salon</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Les règles</h2>
+    <ul class="mute" style="padding-left:20px;margin:0">
+      <li>Une lettre est tirée. Chacun à son tour écrit le plus beau mot qu'il connaît commençant par cette lettre.</li>
+      <li>L'appli compte les points : longueur, lettres rares, accents, musicalité.</li>
+      <li>En fin de manche, vous choisissez votre coup de cœur : +3 points.</li>
+      <li>Mot inventé ? On le conteste, il passe à 0. Un mot déjà dit vaut 0.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- RÉGLAGES (local et salon) -->
+<style>
+.prow{display:flex;gap:8px;margin-bottom:8px}.prow input{flex:1}
+.x{width:50px;min-height:50px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;font-size:22px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section id="setup" class="hide">
+  <div class="card">
+    <div id="localPlayers"><h2>Qui joue ?</h2><div id="players"></div>
+      <button class="btn ghost" id="addP" style="width:100%">+ Ajouter un joueur</button></div>
+    <div id="hostName"><h2>Ton prénom</h2><input type="text" id="myName" maxlength="16" placeholder="Milla"></div>
+    <label class="f">Nombre de manches</label>
+    <div class="seg" id="segRounds"><button data-v="5">5</button><button data-v="10">10</button><button data-v="26">A à Z</button></div>
+    <label class="f">Ordre des lettres</label>
+    <div class="seg" id="segOrder" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-v="rand">Au hasard</button><button data-v="az">Dans l'ordre</button></div>
+    <div class="err" id="setupErr"></div>
+  </div>
+  <div class="row"><button class="btn ghost" data-home>Retour</button><button class="btn hot" id="setupGo"></button></div>
+</section>
+
+<!-- REJOINDRE -->
+<section id="join" class="hide">
+  <div class="card">
+    <h2>Rejoindre un salon</h2>
+    <label class="f" for="joinName">Ton prénom</label><input type="text" id="joinName" maxlength="16" placeholder="Léa">
+    <label class="f" for="joinCode">Code du salon</label><input type="text" id="joinCode" maxlength="4" placeholder="KRTE" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.3em;font-size:22px;text-align:center">
+    <div class="err" id="joinErr"></div>
+  </div>
+  <div class="row"><button class="btn ghost" data-home>Retour</button><button class="btn hot" id="joinGo">Rejoindre</button></div>
+</section>
+
+<!-- SALON D'ATTENTE -->
+<style>
+.code{font:400 clamp(52px,16vw,76px)/1 "Young Serif",serif;letter-spacing:.12em;text-align:center;color:var(--acc);margin:8px 0}
+.plist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.plist span,.mini span{padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:15px}
+.mini span.on{background:var(--ink);color:var(--bg)}
+.wait{display:inline-flex;gap:5px}.wait i{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:bl 1.2s infinite}.wait i:nth-child(2){animation-delay:.2s}.wait i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.2}}
+</style>
+<section id="lobby" class="hide">
+  <div class="card" style="text-align:center">
+    <p class="mute" style="margin:0">Code du salon à donner à tes amis</p>
+    <div class="code" id="code"></div>
+    <p class="mute" style="margin:0">Ils ouvrent l'appli, touchent « Rejoindre un salon » et tapent ce code.</p>
+    <div class="plist" id="lobbyPlayers"></div>
+  </div>
+  <button class="btn hot" id="launch" style="width:100%">Lancer la partie</button>
+  <p class="mute" id="lobbyWait" style="text-align:center"><span class="wait"><i></i><i></i><i></i></span> En attente du lancement par l'hôte</p>
+</section>
+
+<!-- TOUR -->
+<style>
+.who{font-size:15px;color:var(--mute);text-align:center}.who strong{display:block;font:400 30px/1.1 "Young Serif",serif;color:var(--ink);margin-top:2px}
+.entry input{font-size:22px;text-align:center;margin-top:14px}
+.big{font:400 64px/1 "Young Serif",serif;text-align:center;color:var(--acc)}.big small{font:700 18px "DM Sans";color:var(--ink)}
+.wordShow{text-align:center;font:400 30px/1.1 "Young Serif",serif;margin:0 0 8px;overflow-wrap:anywhere}
+.bd{list-style:none;padding:0;margin:8px auto 14px;font-size:15px;max-width:380px}
+.bd li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}.bd b{white-space:nowrap}
+.mini{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.waitbox{text-align:center;padding:16px 0}
+</style>
+<section id="turn" class="hide">
+  <div class="tile" id="tile"><b id="L"></b><i id="Lv"></i></div>
+  <div id="ask">
+    <div class="who" id="whoAsk"></div>
+    <form class="entry" id="form" autocomplete="off"><input type="text" id="word" placeholder="Ton plus beau mot…" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Ton mot"></form>
+    <div class="err" id="err" style="text-align:center"></div>
+    <div class="row" style="margin-top:6px"><button class="btn ghost" id="skip">Changer de lettre</button><button class="btn hot" id="ok">Valider</button></div>
+  </div>
+  <div id="waitTurn" class="waitbox"><div class="who" id="whoWait"></div><p class="mute"><span class="wait"><i></i><i></i><i></i></span> réfléchit à son plus beau mot</p></div>
+  <div id="res">
+    <p class="who" id="resWho" style="margin:0 0 4px"></p>
+    <div class="wordShow" id="wShow"></div>
+    <div class="big" id="pts"></div>
+    <ul class="bd" id="bd"></ul>
+    <div class="row"><button class="btn ghost" id="undo">Corriger</button><button class="btn" id="next"></button></div>
+  </div>
+  <div class="mini" id="mini"></div>
+</section>
+
+<!-- FIN DE MANCHE -->
+<style>
+.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rw .n{font-size:14px;color:var(--mute)}.rw .w{font:400 22px/1.15 "Young Serif",serif;overflow-wrap:anywhere}
+.rw .p{font:700 20px "DM Sans";grid-row:1/3;grid-column:2;white-space:nowrap}
+.rw .acts{grid-column:1/3;display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true].heart{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip[aria-pressed=true].no{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dead .w{text-decoration:line-through;opacity:.55}
+</style>
+<section id="recap" class="hide">
+  <div class="card">
+    <h2 id="recapT"></h2>
+    <p class="mute" style="margin:0 0 4px">Choisissez ensemble le coup de cœur (+3). Contestez un mot qui n'existe pas.</p>
+    <div id="recapList"></div>
+  </div>
+  <button class="btn hot" id="nextRound" style="width:100%"></button>
+  <p class="mute hide" id="recapWait" style="text-align:center"><span class="wait"><i></i><i></i><i></i></span> L'hôte lance la manche suivante</p>
+</section>
+
+<!-- FIN DE PARTIE -->
+<style>
+.board .b{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0}
+.board .r{font:400 20px "Young Serif",serif;text-align:center}
+.board .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
+.board .bar span{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .6s}
+.board .s{font:700 19px "DM Sans";white-space:nowrap}
+.best{list-style:none;padding:0;margin:0}.best li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.best .serif{font-size:19px;overflow-wrap:anywhere}
+</style>
+<section id="end" class="hide">
+  <div style="text-align:center;margin-bottom:12px"><p class="mute" style="margin:0">La plus belle plume de la soirée</p><h2 id="winner" style="font-size:clamp(34px,10vw,50px);color:var(--acc)"></h2></div>
+  <div class="card board" id="finalBoard"></div>
+  <div class="card"><h2>Les plus beaux mots</h2><ul class="best" id="best"></ul></div>
+  <div class="row" id="endBtns"><button class="btn ghost" id="again">On rejoue</button><button class="btn" id="newGame">Nouvelle partie</button></div>
+</section>
+
+<!-- CONNEXION PERDUE -->
+<section id="lost" class="hide">
+  <div class="card" style="text-align:center"><h2>Connexion perdue</h2><p class="mute" id="lostMsg">Le téléphone de l'hôte ne répond plus.</p></div>
+  <button class="btn hot" data-home style="width:100%">Retour à l'accueil</button>
+</section>
+
+<div class="card board hide" id="live" style="margin-top:20px"><h2 style="font-size:20px">Scores</h2><div id="lb"></div></div>
+<p style="text-align:center;margin-top:14px" id="quitP" class="hide"><button class="chip" id="quit">Quitter la partie</button></p>
+</div>
+
+<script src="peerjs.min.js" defer></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
+const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ', HARD='KQWXYZ';
+const VAL={A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:10,L:1,M:2,N:1,O:1,P:3,Q:8,R:1,S:1,T:1,U:1,V:4,W:10,X:10,Y:10,Z:10};
+const HEART='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+const PREFIX='beauxmots-milla-';
+const KEY='beauxmots-v2';
+
+// état du jeu, identique sur tous les téléphones en mode salon
+const fresh=()=>({phase:'home',online:false,code:'',players:[],rounds:10,order:'rand',letters:[],r:0,turn:0,words:[],hearts:{},last:null});
+let S=fresh(), me=null, isHost=false, peer=null, conns=[], hostConn=null, view='home', prefs={};
+try{prefs=JSON.parse(localStorage.getItem(KEY+'-prefs'))||{}}catch(e){}
+prefs={players:['Milla','Ami 1'],rounds:10,order:'rand',name:'',...prefs};
+const savePrefs=()=>{try{localStorage.setItem(KEY+'-prefs',JSON.stringify(prefs))}catch(e){}};
+const saveLocal=()=>{if(!S.online)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// calcul des points
+function scoreWord(raw,letter,words){
+  const w=raw.trim().toLowerCase(), base=strip(w).replace(/[^a-z]/g,''), out=[];
+  if(base.length<2) return {ok:false,msg:'Écris un vrai mot.'};
+  if(base[0].toUpperCase()!==letter) return {ok:false,msg:'Ton mot doit commencer par '+letter+'.'};
+  if(words.some(x=>x.norm===base)) return {ok:true,norm:base,total:0,out:[['Déjà dit pendant la partie',0]]};
+  out.push(['Mot accepté',1]);
+  const len=base.length, lp=len>=12?4:len>=9?3:len>=7?2:len>=5?1:0;
+  if(lp) out.push([len+' lettres',lp]);
+  const rare=[...new Set(base.toUpperCase())].filter(c=>VAL[c]>=8);
+  if(rare.length) out.push(['Lettres rares ('+rare.join(', ')+')',Math.min(3,rare.length*2)]);
+  const acc=(w.match(/[àâäéèêëîïôöùûüÿçœæ]/g)||[]).length;
+  if(acc) out.push(['Accents et ligatures',Math.min(2,acc)]);
+  const V='aeiouy';let alt=0;for(let i=1;i<base.length;i++) if(V.includes(base[i])!==V.includes(base[i-1])) alt++;
+  const ratio=alt/(base.length-1), mus=ratio>=.8?2:ratio>=.6?1:0;
+  if(mus) out.push(['Musicalité',mus]);
+  if(/(ll|mm|ss|rr|nn|ff|ou|eau|ai|oi)/.test(base)) out.push(['Sonorité douce',1]);
+  return {ok:true,norm:base,total:out.reduce((a,b)=>a+b[1],0),out};
+}
+const wordPts=w=>w.dead?0:w.pts+(S.hearts[w.r]===w.id?3:0);
+const totals=()=>S.players.map((n,i)=>({n,i,s:S.words.filter(w=>w.p===i).reduce((a,w)=>a+wordPts(w),0)}));
+const boardHTML=()=>{const t=totals(),max=Math.max(1,...t.map(x=>x.s));return t.sort((a,b)=>b.s-a.s).map((x,k)=>`<div class="b"><span class="r">${k+1}</span><div><div>${esc(x.n)}${S.online&&x.i===me?' (toi)':''}</div><div class="bar"><span style="width:${x.s/max*100}%"></span></div></div><span class="s">${x.s} pts</span></div>`).join('')};
+
+function pickLetters(){
+  let pool=ABC.split('');
+  if(S.rounds<26) pool=pool.filter(c=>!HARD.includes(c));
+  if(S.order==='rand') pool.sort(()=>Math.random()-.5);
+  else if(S.rounds<26){const step=pool.length/S.rounds;pool=Array.from({length:S.rounds},(_,i)=>pool[Math.floor(i*step)])}
+  return pool.slice(0,S.rounds);
+}
+function startGame(){Object.assign(S,{phase:'turn',letters:pickLetters(),r:0,turn:0,words:[],hearts:{},last:null});S.rounds=S.letters.length}
+
+// toutes les actions passent ici (sur l'hôte en mode salon)
+function apply(a,from){
+  const boss=!S.online||from===0, mine=!S.online||from===S.turn;
+  switch(a.t){
+    case 'start': if(boss&&S.phase==='lobby'&&S.players.length>=2) startGame(); break;
+    case 'word': { if(S.phase!=='turn'||!mine) return;
+      const res=scoreWord(String(a.w||'').slice(0,30),S.letters[S.r],S.words); if(!res.ok) return;
+      const w={id:S.r+'-'+S.turn+'-'+Date.now(),r:S.r,p:S.turn,w:String(a.w).trim().slice(0,30),norm:res.norm,pts:res.total,dead:false};
+      S.words.push(w);S.last={...w,out:res.out};S.phase='result';break}
+    case 'undo': if(S.phase==='result'&&mine){S.words.pop();S.last=null;S.phase='turn'} break;
+    case 'skip': if(S.phase==='turn'&&mine&&!S.words.some(w=>w.r===S.r)){const used=new Set(S.letters);const free=ABC.split('').filter(c=>!used.has(c)&&!HARD.includes(c));if(free.length)S.letters[S.r]=free[Math.floor(Math.random()*free.length)]} break;
+    case 'next': if(S.phase==='result'&&(mine||boss)){S.last=null;if(S.words.filter(w=>w.r===S.r).length<S.players.length){S.turn=(S.turn+1)%S.players.length;S.phase='turn'}else S.phase='recap'} break;
+    case 'heart': if(S.phase==='recap'){S.hearts[S.r]=S.hearts[S.r]===a.id?null:a.id} break;
+    case 'contest': if(S.phase==='recap'){const w=S.words.find(x=>x.id===a.id);if(w)w.dead=!w.dead} break;
+    case 'nextRound': if(S.phase==='recap'&&boss){if(S.r<S.rounds-1){S.r++;S.turn=S.r%S.players.length;S.phase='turn'}else S.phase='end'} break;
+    case 'again': if(S.phase==='end'&&boss) startGame(); break;
+    default: return;
+  }
+  commit();
+}
+function commit(){saveLocal();if(S.online&&isHost)for(const c of conns)if(c.open)c.send({t:'state',S,you:c.idx});render()}
+function act(a){if(S.online&&!isHost){if(hostConn&&hostConn.open)hostConn.send(a)}else apply(a,S.online?0:S.turn)}
+
+// affichage
+let lastTile='';
+function show(id){view=id;for(const s of ['home','setup','join','lobby','turn','recap','end','lost'])$(s).classList.toggle('hide',s!==id);
+  const playing=['turn','recap'].includes(id);$('live').classList.toggle('hide',!playing);$('lb').innerHTML=playing?boardHTML():'';
+  $('quitP').classList.toggle('hide',!['lobby','turn','recap','end'].includes(id));
+  $('info').textContent=playing?`Manche ${S.r+1} / ${S.rounds}`:(S.online&&id!=='home'&&S.code?'Salon '+S.code:'')}
+
+function render(){
+  const P=S.phase;
+  if(P==='lobby'){$('code').textContent=S.code;$('lobbyPlayers').innerHTML=S.players.map((p,i)=>`<span>${esc(p)}${i===0?' (hôte)':''}</span>`).join('');
+    $('launch').classList.toggle('hide',!isHost);$('launch').textContent=S.players.length<2?'En attente d\'un ami…':'Lancer la partie ('+S.players.length+' joueurs)';$('lobbyWait').classList.toggle('hide',isHost);return show('lobby')}
+  if(P==='turn'||P==='result'){
+    const L=S.letters[S.r],key=S.r+L;$('L').textContent=L;$('Lv').textContent=VAL[L];
+    if(key!==lastTile){lastTile=key;$('tile').classList.remove('pop');void $('tile').offsetWidth;$('tile').classList.add('pop')}
+    const mine=!S.online||me===S.turn, name=esc(S.players[S.turn]);
+    $('ask').classList.toggle('hide',!(P==='turn'&&mine));$('waitTurn').classList.toggle('hide',!(P==='turn'&&!mine));$('res').classList.toggle('hide',P!=='result');
+    if(P==='turn'){
+      $('whoAsk').innerHTML=S.online?'À toi de jouer<strong>'+name+'</strong>':'Au tour de<strong>'+name+'</strong>';$('whoWait').innerHTML='Au tour de<strong>'+name+'</strong>';
+      $('skip').classList.toggle('hide',S.words.some(w=>w.r===S.r));
+      if(mine&&view!=='turn'||$('word').dataset.k!==S.r+'-'+S.turn){$('word').value='';$('err').textContent='';$('word').dataset.k=S.r+'-'+S.turn}
+    }else{
+      const w=S.last;$('resWho').textContent=S.players[w.p];$('wShow').textContent=w.w;
+      $('pts').innerHTML=`+${w.pts} <small>point${w.pts>1?'s':''}</small>`;
+      $('bd').innerHTML=w.out.map(([k,p])=>`<li><span>${esc(k)}</span><b>+${p}</b></li>`).join('');
+      const can=mine||!S.online||isHost, done=S.words.filter(x=>x.r===S.r).length>=S.players.length;
+      $('undo').classList.toggle('hide',!mine);$('next').classList.toggle('hide',!can);
+      $('next').textContent=done?'Voir la manche':'Au tour de '+S.players[(S.turn+1)%S.players.length];
+    }
+    $('mini').innerHTML=S.players.map((p,i)=>`<span class="${i===S.turn?'on':''}">${esc(p)}${S.words.some(w=>w.r===S.r&&w.p===i)?' ✓':''}</span>`).join('');
+    const wasTurn=view==='turn';show('turn');
+    if(P==='turn'&&mine&&(!wasTurn||document.activeElement!==$('word')))setTimeout(()=>$('word').focus(),80);
+    return}
+  if(P==='recap'){
+    $('recapT').textContent='Manche '+(S.r+1)+' : la lettre '+S.letters[S.r];
+    $('recapList').innerHTML=S.words.filter(w=>w.r===S.r).map(w=>`<div class="rw ${w.dead?'dead':''}"><span class="n">${esc(S.players[w.p])}</span><span class="w">${esc(w.w)}</span><span class="p">${wordPts(w)} pts</span>
+      <div class="acts"><button class="chip heart" data-h="${esc(w.id)}" aria-pressed="${S.hearts[S.r]===w.id}">${HEART} Coup de cœur</button><button class="chip no" data-c="${esc(w.id)}" aria-pressed="${w.dead}">Contester</button></div></div>`).join('');
+    const boss=!S.online||isHost;$('nextRound').classList.toggle('hide',!boss);$('recapWait').classList.toggle('hide',boss);
+    $('nextRound').textContent=S.r===S.rounds-1?'Voir le classement final':'Manche suivante';return show('recap')}
+  if(P==='end'){
+    const t=totals().sort((a,b)=>b.s-a.s),top=t.filter(x=>x.s===t[0].s);
+    $('winner').textContent=top.map(x=>x.n).join(' et ');$('finalBoard').innerHTML=boardHTML();
+    const best=S.words.filter(w=>!w.dead).sort((a,b)=>wordPts(b)-wordPts(a)).slice(0,8);
+    $('best').innerHTML=best.map(w=>`<li><span><span class="serif">${esc(w.w)}</span><br><small class="mute">${esc(S.players[w.p])}${S.hearts[w.r]===w.id?' · coup de cœur':''}</small></span><b>${wordPts(w)} pts</b></li>`).join('')||'<li>Aucun mot cette fois.</li>';
+    $('endBtns').classList.toggle('hide',S.online&&!isHost);return show('end')}
+  show('home');
+}
+
+// réglages
+let setupMode='local';
+function openSetup(mode){setupMode=mode;$('localPlayers').classList.toggle('hide',mode!=='local');$('hostName').classList.toggle('hide',mode!=='host');
+  $('myName').value=prefs.name;$('setupGo').textContent=mode==='local'?'Commencer':'Créer le salon';$('setupErr').textContent='';drawSetup();show('setup')}
+function drawSetup(){
+  $('players').innerHTML=prefs.players.map((p,i)=>`<div class="prow"><input type="text" value="${esc(p)}" data-i="${i}" maxlength="16" aria-label="Joueur ${i+1}">${prefs.players.length>2?`<button class="x" data-del="${i}" aria-label="Retirer">×</button>`:''}</div>`).join('');
+  for(const b of $('segRounds').children)b.setAttribute('aria-pressed',+b.dataset.v===prefs.rounds);
+  for(const b of $('segOrder').children)b.setAttribute('aria-pressed',b.dataset.v===prefs.order)}
+$('players').addEventListener('input',e=>{if(e.target.dataset.i!=null){prefs.players[+e.target.dataset.i]=e.target.value;savePrefs()}});
+$('players').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){prefs.players.splice(+d.dataset.del,1);savePrefs();drawSetup()}});
+$('addP').onclick=()=>{if(prefs.players.length<10){prefs.players.push('Ami '+prefs.players.length);savePrefs();drawSetup();$('players').lastElementChild.querySelector('input').select()}};
+$('segRounds').onclick=e=>{if(e.target.dataset.v){prefs.rounds=+e.target.dataset.v;savePrefs();drawSetup()}};
+$('segOrder').onclick=e=>{if(e.target.dataset.v){prefs.order=e.target.dataset.v;savePrefs();drawSetup()}};
+const cleanName=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,16);
+
+$('setupGo').onclick=()=>{
+  if(setupMode==='local'){
+    const names=prefs.players.map((p,i)=>cleanName(p)||'Joueur '+(i+1));
+    if(new Set(names.map(n=>n.toLowerCase())).size!==names.length){$('setupErr').textContent='Deux joueurs ont le même prénom.';return}
+    S=fresh();Object.assign(S,{players:names,rounds:prefs.rounds,order:prefs.order});startGame();commit();return}
+  const name=cleanName($('myName').value);if(!name){$('setupErr').textContent='Écris ton prénom.';return}
+  prefs.name=name;savePrefs();createRoom(name)};
+
+// mode salon : le téléphone de l'hôte garde la partie, les autres s'y connectent
+function newCode(){let c='';const A='ABCDEFGHJKMNPQRSTUVWXYZ';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+function needPeer(errEl){if(window.Peer)return true;$(errEl).textContent='Le mode salon a besoin d\'internet. Vérifie ta connexion et réessaie.';return false}
+function closeNet(){try{peer&&peer.destroy()}catch(e){}peer=null;conns=[];hostConn=null;isHost=false;me=null}
+function createRoom(name,tries=0){
+  if(!needPeer('setupErr'))return;closeNet();$('setupErr').textContent='Création du salon…';
+  const code=newCode();peer=new Peer(PREFIX+code.toLowerCase());
+  peer.on('open',()=>{S=fresh();Object.assign(S,{phase:'lobby',online:true,code,players:[name],rounds:prefs.rounds,order:prefs.order});isHost=true;me=0;commit()});
+  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<4)return createRoom(name,tries+1);
+    if(view==='setup')$('setupErr').textContent='Impossible de créer le salon. Vérifie ta connexion.';else if(e.type==='network'||e.type==='server-error')lost('Ta connexion internet a coupé.')});
+  peer.on('connection',c=>{
+    c.on('data',d=>{if(!d||typeof d!=='object')return;
+      if(d.t==='join'){const n=cleanName(d.name);if(!n)return;
+        let i=S.players.findIndex(p=>p.toLowerCase()===n.toLowerCase());
+        if(i===0){c.send({t:'refused',msg:'Ce prénom est déjà pris par l\'hôte.'});return}
+        if(i<0){if(S.phase!=='lobby'){c.send({t:'refused',msg:'La partie a déjà commencé. Rejoins avec le même prénom qu\'avant pour revenir.'});return}
+          if(S.players.length>=10){c.send({t:'refused',msg:'Le salon est plein.'});return}
+          S.players.push(n);i=S.players.length-1}
+        conns=conns.filter(x=>x.idx!==i);c.idx=i;conns.push(c);commit();return}
+      if(c.idx!=null)apply(d,c.idx)});
+    c.on('close',()=>{conns=conns.filter(x=>x!==c)})});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+}
+function joinRoom(){
+  const name=cleanName($('joinName').value),code=$('joinCode').value.trim().toUpperCase();
+  if(!name){$('joinErr').textContent='Écris ton prénom.';return}
+  if(!/^[A-Z]{4}$/.test(code)){$('joinErr').textContent='Le code fait 4 lettres.';return}
+  if(!needPeer('joinErr'))return;prefs.name=name;savePrefs();closeNet();$('joinErr').textContent='Connexion…';
+  let got=false;const timer=setTimeout(()=>{if(!got){$('joinErr').textContent='Salon introuvable. Vérifie le code et que l\'hôte a l\'appli ouverte.';closeNet()}},12000);
+  peer=new Peer();
+  peer.on('open',()=>{hostConn=peer.connect(PREFIX+code.toLowerCase(),{reliable:true});
+    hostConn.on('open',()=>hostConn.send({t:'join',name}));
+    hostConn.on('data',d=>{if(!d||typeof d!=='object')return;
+      if(d.t==='refused'){clearTimeout(timer);got=true;$('joinErr').textContent=d.msg;closeNet();return}
+      if(d.t==='state'){if(!got){got=true;clearTimeout(timer)}S=d.S;me=d.you;render()}});
+    hostConn.on('close',()=>{if(got&&S.online)lost('Le téléphone de l\'hôte ne répond plus. Il a peut-être fermé l\'appli ou perdu le réseau.')})});
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){clearTimeout(timer);$('joinErr').textContent='Salon introuvable. Vérifie le code.'}else if(!got)$('joinErr').textContent='Connexion impossible. Vérifie ton internet.';else lost('Ta connexion internet a coupé.')});
+}
+function lost(msg){if(!S.online)return;$('lostMsg').textContent=msg;closeNet();S=fresh();show('lost')}
+
+// boutons
+$('goLocal').onclick=()=>openSetup('local');
+$('goHost').onclick=()=>openSetup('host');
+$('goJoin').onclick=()=>{$('joinName').value=prefs.name;$('joinErr').textContent='';show('join')};
+$('joinGo').onclick=joinRoom;$('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
+for(const b of document.querySelectorAll('[data-home]'))b.onclick=()=>{closeNet();S=fresh();show('home')};
+$('launch').onclick=()=>act({t:'start'});
+function submit(){const v=$('word').value.trim();
+  if(!/^[a-zàâäéèêëîïôöùûüÿçœæ' -]{2,30}$/i.test(v)){$('err').textContent='Écris un vrai mot (lettres uniquement).';return}
+  const res=scoreWord(v,S.letters[S.r],S.words);if(!res.ok){$('err').textContent=res.msg;return}
+  $('err').textContent='';$('word').blur();act({t:'word',w:v})}
+$('form').onsubmit=e=>{e.preventDefault();submit()};$('ok').onclick=submit;$('word').oninput=()=>$('err').textContent='';
+$('skip').onclick=()=>act({t:'skip'});$('undo').onclick=()=>act({t:'undo'});$('next').onclick=()=>act({t:'next'});
+$('recapList').onclick=e=>{const h=e.target.closest('[data-h]'),c=e.target.closest('[data-c]');if(h)act({t:'heart',id:h.dataset.h});if(c)act({t:'contest',id:c.dataset.c})};
+$('nextRound').onclick=()=>act({t:'nextRound'});$('again').onclick=()=>act({t:'again'});
+$('newGame').onclick=()=>{closeNet();S=fresh();saveLocal();show('home')};
+let arm=false;$('quit').onclick=()=>{if(!arm){arm=true;$('quit').textContent='Touche encore pour quitter';setTimeout(()=>{arm=false;$('quit').textContent='Quitter la partie'},3000);return}
+  arm=false;$('quit').textContent='Quitter la partie';closeNet();S=fresh();saveLocal();show('home')};
+
+// reprise d'une partie locale en cours
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&!saved.online&&saved.phase!=='home')S=saved}catch(e){}
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
